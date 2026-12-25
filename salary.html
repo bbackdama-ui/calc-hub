@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2026·2027 연봉·월급 실수령액 계산기 | 계산기 허브</title>
+  <meta name="description" content="2026년 현행 4대보험 요율과 국세청 근로소득 간이세액표로 연봉·월급 실수령액을 계산하고, 현재 연봉 vs 목표(이직·인상) 연봉의 세후 차액·4대보험·세금 증가분·비과세 한도 변경 효과를 비교합니다.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">계</span>계산기 허브</a>
+      <nav class="topnav" aria-label="계산기 바로가기">
+        <a class="nav-hub" href="index.html">허브</a>
+        <a href="salary.html" aria-current="page">실수령액</a>
+        <a href="loan.html">대출 이자</a>
+        <a href="severance.html">퇴직금<span class="nav-long">·실업급여</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="crumb" aria-label="현재 위치"><a href="index.html">계산기 허브</a> › 연봉·월급 실수령액</nav>
+
+    <header class="page-head">
+      <h1>2026·2027 연봉·월급 실수령액 계산기</h1>
+      <p class="lead">세전 연봉·월급의 실수령액을 항목별로 계산하고, <strong>현재 연봉 vs 목표 연봉의 세후 차액</strong>과 비과세 한도 변경 효과까지 비교합니다.</p>
+      <div class="meta-badges">
+        <span class="badge">2026년 현행 요율</span>
+        <span class="badge">2027년 확정분 반영</span>
+        <span class="badge">현재 vs 목표 연봉 세후 비교</span>
+        <span class="badge gray">간이세액표 원문 반영</span>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="h-input">
+      <h2 id="h-input">급여 조건 입력</h2>
+      <form id="salary-form" novalidate>
+        <div class="form-grid cols-2">
+          <div class="field span-2">
+            <span class="label" id="l-paytype">입력 방식</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="l-paytype">
+              <label><input type="radio" name="payType" value="annual" checked><span>연봉</span></label>
+              <label><input type="radio" name="payType" value="monthly"><span>월급</span></label>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="f-amount" id="l-amount">세전 연봉</label>
+            <div class="input-with-unit">
+              <input id="f-amount" name="amount" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="예: 50,000,000" aria-describedby="h-amount">
+              <span class="unit">원</span>
+            </div>
+            <span class="hint" id="h-amount">연봉을 입력하면 12개월로 나눠 월 기준으로 계산합니다.</span>
+            <span class="field-error" id="e-amount" role="alert" hidden></span>
+            <div class="chips" id="chips-annual" aria-label="연봉 빠른 입력">
+              <button type="button" class="chip" data-amount="30000000">3,000만</button>
+              <button type="button" class="chip" data-amount="40000000">4,000만</button>
+              <button type="button" class="chip" data-amount="50000000">5,000만</button>
+              <button type="button" class="chip" data-amount="60000000">6,000만</button>
+              <button type="button" class="chip" data-amount="80000000">8,000만</button>
+              <button type="button" class="chip" data-amount="100000000">1억</button>
+            </div>
+            <div class="chips" id="chips-monthly" aria-label="월급 빠른 입력" hidden>
+              <button type="button" class="chip" data-amount="2500000">250만</button>
+              <button type="button" class="chip" data-amount="3000000">300만</button>
+              <button type="button" class="chip" data-amount="4000000">400만</button>
+              <button type="button" class="chip" data-amount="5000000">500만</button>
+              <button type="button" class="chip" data-amount="7000000">700만</button>
+              <button type="button" class="chip" data-amount="10000000">1,000만</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-nonTaxable">월 비과세액 <span class="hint">식대 등</span></label>
+            <div class="input-with-unit">
+              <input id="f-nonTaxable" name="nonTaxable" type="text" inputmode="numeric" autocomplete="off" value="200,000" data-number aria-describedby="h-nontax">
+              <span class="unit">원</span>
+            </div>
+            <span class="hint" id="h-nontax">식대 월 20만 원, 자가운전보조금 월 20만 원 등 비과세 항목의 월 합계</span>
+            <span class="field-error" id="e-nonTaxable" role="alert" hidden></span>
+            <div class="chips" aria-label="비과세액 빠른 선택">
+              <button type="button" class="chip" data-nontax="0">없음</button>
+              <button type="button" class="chip is-active" data-nontax="200000">식대 20만</button>
+              <button type="button" class="chip" data-nontax="400000">식대+자가운전 40만</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-familyCount">공제대상 가족 수 <span class="hint">본인 포함</span></label>
+            <select id="f-familyCount" name="familyCount" aria-describedby="h-family"></select>
+            <span class="hint" id="h-family">본인·배우자·기본공제 대상 부양가족 수 (본인 1명 포함)</span>
+            <span class="field-error" id="e-familyCount" role="alert" hidden></span>
+          </div>
+
+          <div class="field">
+            <label for="f-childCount">8~20세 자녀 수</label>
+            <select id="f-childCount" name="childCount" aria-describedby="h-child"></select>
+            <span class="hint" id="h-child">간이세액표에서 자녀 1명 20,830원·2명 45,830원을 추가 공제</span>
+            <span class="field-error" id="e-childCount" role="alert" hidden></span>
+          </div>
+
+          <div class="field">
+            <label for="f-year">적용 기준</label>
+            <select id="f-year" name="year" aria-describedby="h-year">
+              <option value="2026" selected>2026년 (현행)</option>
+              <option value="2027">2027년 (확정·의결분 반영)</option>
+            </select>
+            <span class="hint" id="h-year">2027년은 국민연금 10%, 장기요양 13.90% 등 확정분만 반영</span>
+          </div>
+
+          <div class="field">
+            <label for="f-withholdingRate">원천징수 비율</label>
+            <select id="f-withholdingRate" name="withholdingRate" aria-describedby="h-rate">
+              <option value="0.8">80%</option>
+              <option value="1" selected>100% (기본)</option>
+              <option value="1.2">120%</option>
+            </select>
+            <span class="hint" id="h-rate">회사에 조정 신청하지 않으면 100%</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block" id="btn-calc">실수령액 계산하기</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card result-card" id="result-card" aria-labelledby="h-result">
+      <h2 id="h-result">계산 결과</h2>
+      <div id="result-error" class="result-error" role="alert" hidden></div>
+      <div id="result-body" hidden aria-live="polite">
+        <div class="result-hero">
+          <p class="label" id="r-hero-label">월 실수령액 (예상)</p>
+          <p class="value" id="r-monthly-net">-</p>
+          <p class="sub">
+            <span>연 실수령액 <strong id="r-annual-net">-</strong></span>
+            <span>월 공제 합계 <strong id="r-total-deduction">-</strong></span>
+            <span>실효 공제율 <strong id="r-eff-rate">-</strong></span>
+          </p>
+        </div>
+
+        <div class="kv-grid">
+          <div class="kv"><p class="k">세전 월급여</p><p class="v" id="r-monthly-gross">-</p></div>
+          <div class="kv"><p class="k">과세 월급여 (비과세 제외)</p><p class="v" id="r-monthly-taxable">-</p></div>
+          <div class="kv"><p class="k">월 비과세</p><p class="v" id="r-nontaxable">-</p></div>
+          <div class="kv"><p class="k">연 공제 합계</p><p class="v" id="r-annual-deduction">-</p></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy">📋 결과 요약 복사</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-share">↗ 공유</button>
+        </div>
+
+        <h3>항목별 공제 내역</h3>
+        <div class="data-wrap">
+          <table class="data-table" id="salary-table">
+            <caption>월 급여 기준 공제 내역 (항목명 아래는 산정 기준)</caption>
+            <thead>
+              <tr>
+                <th scope="col">항목</th>
+                <th scope="col">월 금액</th>
+                <th scope="col">연 금액</th>
+              </tr>
+            </thead>
+            <tbody id="salary-tbody"></tbody>
+          </table>
+        </div>
+
+        <ul class="note-list" id="salary-notes"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="compare-card" aria-labelledby="h-compare">
+      <h2 id="h-compare">현재 연봉 vs 목표 연봉 세후 비교</h2>
+      <p class="small mt-0">이직·인상 후 <strong>세후로 얼마가 늘어나는지</strong>, 4대보험·세금이 얼마나 더 빠지는지, 비과세액이 달라지면 세후가 어떻게 바뀌는지 비교합니다.</p>
+      <form id="compare-form" novalidate>
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="f-curAnnual">현재 연봉 <span class="hint">위 입력값 기준</span></label>
+            <div class="input-with-unit">
+              <input id="f-curAnnual" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="위에서 급여를 입력하세요">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-targetAnnual">목표 연봉 <span class="hint">세전</span></label>
+            <div class="input-with-unit">
+              <input id="f-targetAnnual" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="예: 60,000,000">
+              <span class="unit">원</span>
+            </div>
+            <span class="field-error" id="e-targetAnnual" role="alert" hidden></span>
+            <div class="chips" aria-label="목표 연봉 빠른 선택">
+              <button type="button" class="chip" data-target-pct="5">현재 +5%</button>
+              <button type="button" class="chip" data-target-pct="10">+10%</button>
+              <button type="button" class="chip" data-target-pct="20">+20%</button>
+              <button type="button" class="chip" data-target-pct="30">+30%</button>
+            </div>
+          </div>
+          <div class="field span-2">
+            <label for="f-targetNonTaxable">목표 연봉의 월 비과세액 <span class="hint">기본: 위 비과세액과 동일</span></label>
+            <div class="input-with-unit">
+              <input id="f-targetNonTaxable" type="text" inputmode="numeric" autocomplete="off" value="200,000" data-number>
+              <span class="unit">원</span>
+            </div>
+            <span class="hint">이직 후 식대·자가운전보조금 등 비과세 한도가 달라지면 수정하세요. 위 비과세액과 다를 때의 세후 효과를 따로 보여드립니다.</span>
+            <span class="field-error" id="e-targetNonTaxable" role="alert" hidden></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-ghost btn-block" id="btn-compare">연봉 비교하기</button>
+        </div>
+      </form>
+
+      <p id="compare-hint" class="callout" style="margin-top:12px">위에서 급여를 입력하고 목표 연봉을 넣으면 비교 결과가 표시됩니다.</p>
+      <div id="compare-error" class="result-error" role="alert" hidden></div>
+      <div id="compare-body" hidden aria-live="polite" style="margin-top:14px">
+        <div class="result-hero">
+          <p class="label" id="cmp-hero-label">세후 월 실수령 증가액</p>
+          <p class="value" id="cmp-diff-monthly">-</p>
+          <p class="sub">
+            <span>연 실수령 차이 <strong id="cmp-diff-annual">-</strong></span>
+            <span>세전 인상 대비 세후 체감률 <strong id="cmp-retention">-</strong></span>
+          </p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-compare-copy">📋 비교 요약 복사</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-compare-share">↗ 공유</button>
+        </div>
+
+        <h3>현재 vs 목표 비교</h3>
+        <div class="data-wrap">
+          <table class="data-table cmp4">
+            <caption>같은 부양가족·자녀 수·원천징수 비율·적용 기준을 그대로 적용합니다. (금액 단위: 원, 차이 = 목표 − 현재)</caption>
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">현재</th><th scope="col">목표</th><th scope="col">차이</th></tr>
+            </thead>
+            <tbody id="cmp-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="callout" id="cmp-nontax" style="margin-top:12px"></div>
+        <ul class="note-list" id="cmp-notes"></ul>
+      </div>
+    </section>
+
+    <nav class="related" aria-label="다른 계산기">
+      <a href="loan.html"><span>💳 대출 이자·중도상환수수료 계산기</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="severance.html"><span>📦 퇴직금·실업급여 모의계산기</span><span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+
+    <section class="card" id="basis" aria-labelledby="h-basis">
+      <h2 id="h-basis">계산 기준 및 출처</h2>
+      <p class="small">기준 연도: 2026년(현행) · 2027년(확정·의결분 반영) · <strong>최종 확인일: 2026-12-25</strong></p>
+      <div class="data-wrap">
+        <table class="data-table">
+          <caption>2026·2027년 4대보험 요율과 세금 기준</caption>
+          <thead>
+            <tr>
+              <th scope="col">구분</th>
+              <th scope="col">2026년</th>
+              <th scope="col">2027년</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">국민연금</th><td>총 9.5%<br>근로자 4.75%</td><td>총 10.0%<br>근로자 5.0%</td></tr>
+            <tr><th scope="row">국민연금 기준소득월액</th><td>41만 ~ 659만 원<br><span class="small">(2026.7.1~2027.6.30)</span></td><td>2027.1~6월 동일<br><span class="small">7월 이후 고시 전</span></td></tr>
+            <tr><th scope="row">건강보험</th><td>총 7.19%<br>근로자 3.595%</td><td>7.19% 동결<br>근로자 3.595%</td></tr>
+            <tr><th scope="row">장기요양보험</th><td>건강보험료의 13.14%<br><span class="small">(0.9448% ÷ 7.19%)</span></td><td>건강보험료의 13.90%<br><span class="small">(0.9994% ÷ 7.19%)</span></td></tr>
+            <tr><th scope="row">고용보험(실업급여)</th><td>총 1.8%<br>근로자 0.9%</td><td>1.8% 현행<br><span class="small">2.0% 인상안 미확정</span></td></tr>
+            <tr><th scope="row">근로소득세</th><td colspan="2">「소득세법 시행령」 별표 2 근로소득 간이세액표(2026.2.27. 개정, 2026.3.1. 이후 원천징수분) 646개 구간·가족 1~11명 원문 조회. 2027년도 개정 없는 같은 표 적용</td></tr>
+            <tr><th scope="row">지방소득세</th><td colspan="2">근로소득세의 10% (지방세법 제103조의13)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>출처</h3>
+      <ul class="note-list">
+        <li>4대보험 요율·상·하한: 4대사회보험 정보연계센터(4insure.or.kr) 2026년 모의계산 기준, 국민연금공단(nps.or.kr), 국민건강보험공단(nhis.or.kr) 2026년도 보험료율 안내</li>
+        <li>국민연금 기준소득월액 상·하한: 보건복지부 고시 제2026-31호(2026.7.1. 시행) — 하한 410천 원, 상한 6,590천 원</li>
+        <li>2027년 요율: 국민연금법 개정(연금개혁) 일정, 건강보험정책심의위원회 2026.9.8. 의결(7.19% 동결), 장기요양위원회 2026.10.30. 의결(0.9994%, 건강보험료의 13.90%), 고용보험 실업급여 2.0% 인상안은 입법예고 단계(미확정)</li>
+        <li>근로소득 간이세액표: 국가법령정보센터 「소득세법 시행령」 별표 2(대통령령 제36129호, 2026.2.27. 개정) 원문 PDF</li>
+      </ul>
+
+      <h3>가정과 한계</h3>
+      <ul class="note-list">
+        <li>매월 같은 급여를 받는다고 가정한 월 원천징수 기준입니다. 상여·성과급을 받는 달에는 원천세가 달라집니다.</li>
+        <li>연간 금액은 월 금액 × 12의 단순 합산이며, 연말정산 결과(환급·추가납부)와는 다릅니다.</li>
+        <li>건강보험료 상·하한은 2026년 고시분(노사 합산 월 20,160~9,183,480원)을 2027년에도 준용했습니다.</li>
+        <li>2027년 고용보험 실업급여 요율 인상안(근로자 1.0%)은 법령 개정 전이어서 2026년 요율(0.9%)을 적용했습니다.</li>
+        <li>간이세액표 자체에 반영된 특별소득공제·특별세액공제는 일부 추정치이므로 의료비·교육비·연금저축 등 실제 공제에 따라 연말정산 세액은 달라집니다.</li>
+        <li>연봉 비교(현재 vs 목표)는 두 연봉 모두 위에서 선택한 적용 기준·부양가족 수·자녀 수·원천징수 비율을 동일하게 적용해 계산합니다. 세전 인상 대비 세후 체감률 = 세후 월 증가액 ÷ 세전 월 증가액입니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="faq" aria-labelledby="h-faq">
+      <h2 id="h-faq">자주 묻는 질문</h2>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>2026년 연봉 실수령액은 어떻게 계산하나요?</summary>
+          <div class="faq-body"><p>세전 급여에서 4대보험 근로자 부담분(국민연금 4.75%, 건강보험 3.595%, 장기요양보험, 고용보험 0.9%)과 근로소득세·지방소득세를 뺀 금액이 실수령액입니다. 근로소득세는 월급여(비과세 제외)와 공제대상 가족 수로 국세청 근로소득 간이세액표를 조회해 정하며, 이 계산기는 별표 2 원문 표를 그대로 적용합니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>2027년 실수령액은 2026년과 얼마나 달라지나요?</summary>
+          <div class="faq-body"><p>2027년에는 국민연금 보험료율이 9.5%에서 10.0%로(근로자 4.75%→5.0%), 장기요양보험료는 건강보험료의 13.14%에서 13.90%로 오릅니다. 건강보험료율은 7.19%로 동결됐고, 고용보험 실업급여 요율은 1.8% 현행이 유지되고 있습니다(2.0% 인상안은 미확정). 월급 300만 원 기준 4대보험 근로자 부담은 2026년 291,520원에서 2027년 299,840원으로 약 8,320원 늘어납니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>비과세 식대 20만 원은 어떻게 반영되나요?</summary>
+          <div class="faq-body"><p>식대(월 20만 원 이하), 자가운전보조금(월 20만 원 이내), 6세 이하 자녀 보육수당(자녀 1명당 월 20만 원) 등은 비과세라서 4대보험료와 근로소득세 계산의 기준이 되는 과세 월급여에서 빠집니다. 다만 실수령액에는 그대로 포함되므로, 월 비과세액을 빼고 계산한 과세 급여로 공제액을 산정한 뒤 세전 급여에서 공제액을 빼는 방식으로 계산합니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>부양가족 수와 자녀 수는 어떻게 세나요?</summary>
+          <div class="faq-body"><p>공제대상 가족 수에는 본인과 배우자도 각각 1명으로 포함합니다. 예를 들어 본인·배우자·8세 이상 20세 이하 자녀 2명이면 가족 수는 4명, 자녀 수는 2명입니다. 간이세액표는 자녀 수에 따라 1명 20,830원, 2명 45,830원(3명 이상은 2명 초과 1명당 33,330원 추가)을 세액에서 뺍니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>계산한 세금과 실제 급여명세서·연말정산이 다른 이유는?</summary>
+          <div class="faq-body"><p>회사는 매월 간이세액표로 세금을 미리 떼고, 다음 해 2월 연말정산에서 의료비·교육비·신용카드·연금저축 등 실제 공제를 반영해 정산합니다. 또한 상여·성과급을 받는 달에는 원천세가 따로 계산되고, 건강보험료는 전년도 보수총액으로 정한 보수월액을 기준으로 부과되므로 급여명세서와 차이가 날 수 있습니다.</p></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <nav class="footer-nav" aria-label="하단 이동">
+        <a href="index.html">허브 홈</a>
+        <a href="salary.html">연봉·월급 실수령액</a>
+        <a href="loan.html">대출 이자·중도상환수수료</a>
+        <a href="severance.html">퇴직금·실업급여</a>
+      </nav>
+      <div class="footer-block">
+        <h2>기준 연도 · 출처 · 최종 확인일</h2>
+        <p style="margin:0">기준 연도: 2026년(현행) / 2027년(확정·의결분 반영) · 적용 요율: 국민연금 9.5%→10.0%, 건강보험 7.19%, 장기요양 13.14%→13.90%, 고용보험 실업급여 1.8% · 출처: 4대사회보험 정보연계센터, 국민연금공단, 국민건강보험공단, 보건복지부 고시 제2026-31호, 「소득세법 시행령」 별표 2(2026.2.27. 개정) · 최종 확인일: 2026-12-25</p>
+      </div>
+      <p class="disclaimer">모든 결과값은 법적 효력이 없는 참고용이며, 본 계산기는 세법·금융 상품 변경을 실시간 반영하지 않을 수 있습니다. 실제 세액 및 상환금은 개인 상황·기관마다 상이할 수 있으므로 반드시 공신력 있는 기관의 상담을 거치십시오.</p>
+      <p class="privacy">모든 계산은 브라우저 안에서만 처리되며, 입력값은 어떠한 서버에도 전송·저장되지 않습니다.</p>
+      <div class="footer-meta">
+        <span>내부 검수용 로컬 MVP 프로토타입</span>
+        <span>최종 확인일 2026-12-25</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/withholding-table.js"></script>
+  <script src="assets/calc-salary.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/page-salary.js"></script>
+</body>
+</html>

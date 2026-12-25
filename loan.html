@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2026 대출 이자·중도상환수수료 계산기 | 계산기 허브</title>
+  <meta name="description" content="원리금균등·원금균등·만기일시상환의 월 상환금과 총 이자, 중도상환수수료, 그리고 금리 갈아타기(대환) 시 중도상환수수료를 회수하는 손익분기 개월과 총 절감액을 계산합니다.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">계</span>계산기 허브</a>
+      <nav class="topnav" aria-label="계산기 바로가기">
+        <a class="nav-hub" href="index.html">허브</a>
+        <a href="salary.html">실수령액</a>
+        <a href="loan.html" aria-current="page">대출 이자</a>
+        <a href="severance.html">퇴직금<span class="nav-long">·실업급여</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="crumb" aria-label="현재 위치"><a href="index.html">계산기 허브</a> › 대출 이자·중도상환수수료</nav>
+
+    <header class="page-head">
+      <h1>대출 이자·중도상환수수료 계산기</h1>
+      <p class="lead">상환방식별 월 상환금·총 이자·스케줄과 3년 기준 중도상환수수료, <strong>금리 갈아타기(대환) 손익분기</strong>를 한 번에 계산합니다.</p>
+      <div class="meta-badges">
+        <span class="badge">원리금균등 · 원금균등 · 만기일시</span>
+        <span class="badge">중도상환수수료 3년 기준</span>
+        <span class="badge">대환 손익분기 계산</span>
+        <span class="badge gray">은행 공시 요율 프리셋</span>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" id="calc-tabs" aria-label="계산 종류">
+      <button type="button" class="tab" role="tab" id="tab-loan" aria-controls="panel-loan" aria-selected="true" data-tab="loan">대출 이자</button>
+      <button type="button" class="tab" role="tab" id="tab-prepay" aria-controls="panel-prepay" aria-selected="false" tabindex="-1" data-tab="prepay">중도상환수수료</button>
+      <button type="button" class="tab" role="tab" id="tab-refi" aria-controls="panel-refi" aria-selected="false" tabindex="-1" data-tab="refi">대환 손익분기</button>
+    </div>
+
+    <!-- ══ 패널 1: 대출 이자 ══ -->
+    <div id="panel-loan" data-panel="loan" role="tabpanel" aria-labelledby="tab-loan">
+      <section class="card" aria-labelledby="h-loan-input">
+        <h2 id="h-loan-input">대출 조건 입력</h2>
+        <form id="loan-form" novalidate>
+          <div class="form-grid cols-2">
+            <div class="field span-2">
+              <label for="f-principal">대출금액</label>
+              <div class="input-with-unit">
+                <input id="f-principal" name="principal" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="예: 300,000,000">
+                <span class="unit">원</span>
+              </div>
+              <span class="hint">실제 받은 대출 원금(세전)</span>
+              <span class="field-error" id="e-principal" role="alert" hidden></span>
+              <div class="chips" aria-label="대출금액 빠른 입력">
+                <button type="button" class="chip" data-principal="10000000">1,000만</button>
+                <button type="button" class="chip" data-principal="30000000">3,000만</button>
+                <button type="button" class="chip" data-principal="50000000">5,000만</button>
+                <button type="button" class="chip" data-principal="100000000">1억</button>
+                <button type="button" class="chip" data-principal="300000000">3억</button>
+                <button type="button" class="chip" data-principal="500000000">5억</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-annualRatePct">연 금리</label>
+              <div class="input-with-unit">
+                <input id="f-annualRatePct" name="annualRatePct" type="text" inputmode="decimal" autocomplete="off" value="4.5" data-number aria-describedby="h-rate">
+                <span class="unit">%</span>
+              </div>
+              <span class="hint" id="h-rate">고정금리면 약정 금리, 변동금리면 현재 적용 금리</span>
+              <span class="field-error" id="e-annualRatePct" role="alert" hidden></span>
+              <div class="chips" aria-label="금리 빠른 입력">
+                <button type="button" class="chip" data-rate="3.5">3.5%</button>
+                <button type="button" class="chip" data-rate="4.5">4.5%</button>
+                <button type="button" class="chip" data-rate="5.5">5.5%</button>
+                <button type="button" class="chip" data-rate="6.5">6.5%</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-months">대출기간 <span class="hint">개월</span></label>
+              <div class="input-with-unit">
+                <input id="f-months" name="months" type="text" inputmode="numeric" autocomplete="off" value="60" data-number aria-describedby="h-months">
+                <span class="unit">개월</span>
+              </div>
+              <span class="hint" id="h-months">60개월 = 5년</span>
+              <span class="field-error" id="e-months" role="alert" hidden></span>
+              <div class="chips" aria-label="대출기간 빠른 입력">
+                <button type="button" class="chip" data-months="12">1년</button>
+                <button type="button" class="chip" data-months="24">2년</button>
+                <button type="button" class="chip" data-months="36">3년</button>
+                <button type="button" class="chip" data-months="60">5년</button>
+                <button type="button" class="chip" data-months="120">10년</button>
+                <button type="button" class="chip" data-months="240">20년</button>
+                <button type="button" class="chip" data-months="360">30년</button>
+              </div>
+            </div>
+
+            <div class="field span-2">
+              <span class="label" id="l-method">상환방식</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="l-method">
+                <label><input type="radio" name="method" value="equalPayment" checked><span>원리금균등</span></label>
+                <label><input type="radio" name="method" value="equalPrincipal"><span>원금균등</span></label>
+                <label><input type="radio" name="method" value="bullet"><span>만기일시</span></label>
+              </div>
+              <span class="hint">원리금균등: 매달 같은 금액 · 원금균등: 원금을 똑같이 나눠 상환 · 만기일시: 매달 이자만, 만기에 원금 상환</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block" id="btn-loan-calc">상환금 계산하기</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card result-card" id="loan-result" aria-labelledby="h-loan-result">
+        <h2 id="h-loan-result">계산 결과</h2>
+        <div id="loan-result-error" class="result-error" role="alert" hidden></div>
+        <div id="loan-result-body" hidden aria-live="polite">
+          <div class="result-hero">
+            <p class="label" id="lr-hero-label">월 상환금 (첫 달)</p>
+            <p class="value" id="lr-first-payment">-</p>
+            <p class="sub">
+              <span>총 이자 <strong id="lr-total-interest">-</strong></span>
+              <span>총 상환액 <strong id="lr-total-payment">-</strong></span>
+              <span>총 이자 비율 <strong id="lr-interest-ratio">-</strong></span>
+            </p>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv"><p class="k">대출원금</p><p class="v" id="lr-principal">-</p></div>
+            <div class="kv"><p class="k">연 금리 / 월 금리</p><p class="v" id="lr-rate">-</p></div>
+            <div class="kv"><p class="k">대출기간</p><p class="v" id="lr-term">-</p></div>
+            <div class="kv"><p class="k">상환방식</p><p class="v" id="lr-method">-</p></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-loan-copy">📋 결과 요약 복사</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-loan-share">↗ 공유</button>
+          </div>
+
+          <h3>상환 요약</h3>
+          <div class="data-wrap">
+            <table class="data-table">
+              <caption>상환방식별 주요 금액 (원 단위 반올림, 마지막 달은 잔액에 맞춰 조정)</caption>
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">금액</th></tr>
+              </thead>
+              <tbody id="loan-summary-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3>연차별 상환 스케줄</h3>
+          <div class="data-wrap">
+            <table class="data-table">
+              <caption>연차별 상환액·원금·이자·잔여원금</caption>
+              <thead>
+                <tr>
+                  <th scope="col">연차</th>
+                  <th scope="col" class="col-pay">상환액</th>
+                  <th scope="col">원금</th>
+                  <th scope="col">이자</th>
+                  <th scope="col">잔여원금</th>
+                </tr>
+              </thead>
+              <tbody id="loan-yearly-tbody"></tbody>
+            </table>
+          </div>
+
+          <details class="sub-details" id="loan-monthly-details" style="margin-top:12px">
+            <summary>월별 상환 내역 보기 (첫 12개월)</summary>
+            <div class="faq-body" style="padding-top:8px">
+              <div class="data-wrap">
+                <table class="data-table">
+                  <caption>회차별 상환액·원금·이자·잔여원금</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">회차</th>
+                      <th scope="col" class="col-pay">상환액</th>
+                      <th scope="col">원금</th>
+                      <th scope="col">이자</th>
+                      <th scope="col">잔여원금</th>
+                    </tr>
+                  </thead>
+                  <tbody id="loan-monthly-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <ul class="note-list" id="loan-notes"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══ 패널 2: 중도상환수수료 ══ -->
+    <div id="panel-prepay" data-panel="prepay" role="tabpanel" aria-labelledby="tab-prepay" hidden>
+      <section class="card" aria-labelledby="h-prepay-input">
+        <h2 id="h-prepay-input">중도상환 조건 입력</h2>
+        <form id="prepay-form" novalidate>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="f-amount">중도상환금액</label>
+              <div class="input-with-unit">
+                <input id="f-amount" name="amount" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="예: 50,000,000">
+                <span class="unit">원</span>
+              </div>
+              <span class="field-error" id="e-amount" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-ratePct">중도상환수수료율</label>
+              <div class="input-with-unit">
+                <input id="f-ratePct" name="ratePct" type="text" inputmode="decimal" autocomplete="off" value="0.55" data-number>
+                <span class="unit">%</span>
+              </div>
+              <span class="field-error" id="e-ratePct" role="alert" hidden></span>
+              <label for="f-fee-preset" class="hint" style="font-weight:600">은행 공시 프리셋 (KB국민은행 · 2026.1.1 이후 신규취급)</label>
+              <select id="f-fee-preset">
+                <option value="custom">직접 입력</option>
+                <option value="0.55">주택담보 · 변동금리 0.55%</option>
+                <option value="0.75">주택담보 · 고정금리 등 0.75%</option>
+                <option value="0.11">신용대출 · 변동금리 0.11%</option>
+                <option value="0.18">신용대출 · 고정금리 등 0.18%</option>
+                <option value="0.54">보증서·기타담보 · 변동금리 0.54%</option>
+                <option value="0.96">보증서·기타담보 · 그 외 0.96%</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-startDate">대출 실행일</label>
+              <input id="f-startDate" name="startDate" type="date" value="2026-01-01">
+              <span class="field-error" id="e-startDate" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-endDate">대출 만기일</label>
+              <input id="f-endDate" name="endDate" type="date" value="2036-01-01">
+              <span class="field-error" id="e-endDate" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-repayDate">중도상환 예정일</label>
+              <input id="f-repayDate" name="repayDate" type="date" value="2027-01-01">
+              <span class="hint">이 날짜에 위 금액을 갚는다고 가정합니다.</span>
+              <span class="field-error" id="e-repayDate" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <span class="label">계산 예시 날짜 채우기</span>
+              <div class="chips">
+                <button type="button" class="chip" data-prepay-preset="1y">실행 1년 후 상환</button>
+                <button type="button" class="chip" data-prepay-preset="2y">실행 2년 후 상환</button>
+                <button type="button" class="chip" data-prepay-preset="3y">실행 3년 후 상환(면제)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block" id="btn-prepay-calc">중도상환수수료 계산하기</button>
+          </div>
+        </form>
+        <p class="card-note">※ 금융소비자보호법 제20조에 따라 대출 실행일부터 3년이 지나면 중도상환수수료가 면제됩니다. 실제 수수료율은 약정서와 금융회사 공시를 확인하세요.</p>
+      </section>
+
+      <section class="card result-card" id="prepay-result" aria-labelledby="h-prepay-result">
+        <h2 id="h-prepay-result">계산 결과</h2>
+        <div id="prepay-result-error" class="result-error" role="alert" hidden></div>
+        <div id="prepay-result-body" hidden aria-live="polite">
+          <div class="result-hero" id="pr-hero">
+            <p class="label" id="pr-hero-label">중도상환수수료 (예상)</p>
+            <p class="value" id="pr-fee">-</p>
+            <p class="sub"><span id="pr-exempt-text"></span></p>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv"><p class="k">수수료 부과기간</p><p class="v" id="pr-period">-</p></div>
+            <div class="kv"><p class="k">경과일수</p><p class="v" id="pr-elapsed">-</p></div>
+            <div class="kv"><p class="k">잔존일수</p><p class="v" id="pr-remaining">-</p></div>
+            <div class="kv"><p class="k">적용 수수료율</p><p class="v" id="pr-rate">-</p></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-prepay-copy">📋 결과 요약 복사</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-prepay-share">↗ 공유</button>
+          </div>
+
+          <h3>계산 내역</h3>
+          <div class="data-wrap">
+            <table class="data-table">
+              <caption>중도상환수수료 = 중도상환금액 × 수수료율 × (잔존일수 ÷ 대출기간)</caption>
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">값</th></tr>
+              </thead>
+              <tbody id="prepay-tbody"></tbody>
+            </table>
+          </div>
+
+          <ul class="note-list" id="prepay-notes"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══ 패널 3: 금리 갈아타기(대환) 손익분기 ══ -->
+    <div id="panel-refi" data-panel="refi" role="tabpanel" aria-labelledby="tab-refi" hidden>
+      <section class="card" aria-labelledby="h-refi-input">
+        <h2 id="h-refi-input">대환 조건 입력</h2>
+        <p class="small mt-0">지금 대출을 더 낮은 금리로 갈아탈 때 <strong>중도상환수수료를 언제 회수하는지(손익분기)</strong>와 남은 기간 총 절감액을 계산합니다.</p>
+        <form id="refi-form" novalidate>
+          <div class="form-grid cols-2">
+            <div class="field span-2">
+              <label for="f-balance">남은 대출 잔액</label>
+              <div class="input-with-unit">
+                <input id="f-balance" name="balance" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="예: 200,000,000">
+                <span class="unit">원</span>
+              </div>
+              <span class="field-error" id="e-balance" role="alert" hidden></span>
+              <div class="chips" aria-label="잔액 빠른 입력">
+                <button type="button" class="chip" data-balance="50000000">5,000만</button>
+                <button type="button" class="chip" data-balance="100000000">1억</button>
+                <button type="button" class="chip" data-balance="200000000">2억</button>
+                <button type="button" class="chip" data-balance="300000000">3억</button>
+                <button type="button" class="chip" data-balance="500000000">5억</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-currentRate">현재 대출 금리 <span class="hint">연</span></label>
+              <div class="input-with-unit">
+                <input id="f-currentRate" name="currentRatePct" type="text" inputmode="decimal" autocomplete="off" value="5.5" data-number>
+                <span class="unit">%</span>
+              </div>
+              <span class="field-error" id="e-currentRate" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-newRate">새 대출 금리 <span class="hint">연</span></label>
+              <div class="input-with-unit">
+                <input id="f-newRate" name="newRatePct" type="text" inputmode="decimal" autocomplete="off" value="4.2" data-number>
+                <span class="unit">%</span>
+              </div>
+              <span class="field-error" id="e-newRate" role="alert" hidden></span>
+              <div class="chips" aria-label="금리 차이 빠른 선택">
+                <button type="button" class="chip" data-rate-cut="0.5">−0.5%p</button>
+                <button type="button" class="chip" data-rate-cut="1">−1.0%p</button>
+                <button type="button" class="chip" data-rate-cut="1.5">−1.5%p</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-remainingMonths">남은 대출기간 <span class="hint">개월</span></label>
+              <div class="input-with-unit">
+                <input id="f-remainingMonths" name="remainingMonths" type="text" inputmode="numeric" autocomplete="off" value="240" data-number>
+                <span class="unit">개월</span>
+              </div>
+              <span class="field-error" id="e-remainingMonths" role="alert" hidden></span>
+              <div class="chips" aria-label="남은 기간 빠른 입력">
+                <button type="button" class="chip" data-remmonths="12">1년</button>
+                <button type="button" class="chip" data-remmonths="36">3년</button>
+                <button type="button" class="chip" data-remmonths="60">5년</button>
+                <button type="button" class="chip" data-remmonths="120">10년</button>
+                <button type="button" class="chip" data-remmonths="240">20년</button>
+                <button type="button" class="chip" data-remmonths="360">30년</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-refiMethod">새 대출 상환방식</label>
+              <select id="f-refiMethod" name="method">
+                <option value="equalPayment" selected>원리금균등상환</option>
+                <option value="equalPrincipal">원금균등상환</option>
+                <option value="bullet">만기일시상환</option>
+              </select>
+              <span class="hint">현재 대출과 같은 상환방식·잔액·남은 기간으로 가정합니다.</span>
+            </div>
+
+            <div class="field">
+              <label for="f-prepayFee">중도상환수수료 <span class="hint">원</span></label>
+              <div class="input-with-unit">
+                <input id="f-prepayFee" name="prepaymentFee" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="0">
+                <span class="unit">원</span>
+              </div>
+              <span class="hint">모르면 0으로 두세요. 왼쪽 「중도상환수수료」 탭에서 계산해 붙여넣을 수 있습니다.</span>
+              <span class="field-error" id="e-prepayFee" role="alert" hidden></span>
+              <div class="chips">
+                <button type="button" class="chip" data-goto-prepay="1">중도상환수수료 탭에서 계산하기</button>
+              </div>
+            </div>
+
+            <div class="field span-2">
+              <label for="f-otherCosts">기타 대환 비용 <span class="hint">선택 · 인지세·설정비 등</span></label>
+              <div class="input-with-unit">
+                <input id="f-otherCosts" name="otherCosts" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="0">
+                <span class="unit">원</span>
+              </div>
+              <span class="field-error" id="e-otherCosts" role="alert" hidden></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block" id="btn-refi-calc">대환 손익분기 계산하기</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card result-card" id="refi-result" aria-labelledby="h-refi-result">
+        <h2 id="h-refi-result">손익분기 결과</h2>
+        <div id="refi-result-error" class="result-error" role="alert" hidden></div>
+        <div id="refi-result-body" hidden aria-live="polite">
+          <div class="result-hero" id="rf-hero">
+            <p class="label" id="rf-hero-label">손익분기 (대환 후 회수 시점)</p>
+            <p class="value" id="rf-breakeven">-</p>
+            <p class="sub">
+              <span>월 이자 절감(첫 달) <strong id="rf-monthly-int">-</strong></span>
+              <span>초기 비용 <strong id="rf-initial-cost">-</strong></span>
+              <span>남은 기간 순 절감액 <strong id="rf-net-saving">-</strong></span>
+            </p>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv"><p class="k">현재 월 상환금</p><p class="v" id="rf-cur-payment">-</p></div>
+            <div class="kv"><p class="k">새 대출 월 상환금</p><p class="v" id="rf-new-payment">-</p></div>
+            <div class="kv"><p class="k">총 이자 절감액</p><p class="v" id="rf-total-int-saving">-</p></div>
+            <div class="kv"><p class="k">중도상환수수료</p><p class="v" id="rf-fee">-</p></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-copy">📋 결과 요약 복사</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-share">↗ 공유</button>
+          </div>
+
+          <h3>현재 대출 vs 새 대출 비교</h3>
+          <div class="data-wrap">
+            <table class="data-table cmp4">
+              <caption>같은 잔액·같은 남은 기간·같은 상환방식을 적용했습니다. (금액 단위: 원, 차이 = 현재 − 새 대출)</caption>
+              <thead>
+                <tr><th scope="col">구분</th><th scope="col">현재 대출</th><th scope="col">새 대출</th><th scope="col">차이</th></tr>
+              </thead>
+              <tbody id="refi-compare-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3>비용 · 절감 요약</h3>
+          <div class="data-wrap">
+            <table class="data-table">
+              <caption>손익분기 = 초기 비용(중도상환수수료 + 기타 비용)을 월별 절감액으로 회수하는 시점</caption>
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">값</th></tr>
+              </thead>
+              <tbody id="refi-cost-tbody"></tbody>
+            </table>
+          </div>
+
+          <ul class="note-list" id="refi-notes"></ul>
+        </div>
+      </section>
+    </div>
+
+    <nav class="related" aria-label="다른 계산기">
+      <a href="salary.html"><span>💰 연봉·월급 실수령액 계산기</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="severance.html"><span>📦 퇴직금·실업급여 모의계산기</span><span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+
+    <section class="card" id="basis" aria-labelledby="h-basis">
+      <h2 id="h-basis">계산 기준 및 출처</h2>
+      <p class="small">기준 연도: 2026년 · <strong>최종 확인일: 2026-12-25</strong></p>
+      <ul class="note-list">
+        <li><strong>중도상환수수료 원칙</strong>: 금융소비자보호법 제20조 제1항 제4호 나목 — 대출계약 성립일부터 3년 이내에 상환하는 경우에만 실비용 범위에서 부과할 수 있고, 3년이 지나면 면제됩니다.</li>
+        <li><strong>계산식</strong>: 중도상환금액 × 중도상환수수료율 × (잔존일수 ÷ 대출기간). 대출기간이 3년을 초과하면 대출일로부터 3년째 되는 날을 만기일로 간주합니다(전국은행연합회·KB국민은행 공시).</li>
+        <li><strong>요율 개편</strong>: 금융위원회 「중도상환수수료 부과체계 개선방안」 2025.1.13. 시행(실비용만 반영), 상호금융권은 2026.1.1.부터 시행.</li>
+        <li><strong>수수료율 예시</strong>: KB국민은행 2026.1.1. 이후 신규취급 대출 공시 기준 — 주택담보 변동 0.55%·고정 등 0.75%, 신용 변동 0.11%·고정 등 0.18%, 보증서·기타담보 변동 0.54%·그 외 0.96%. 은행·상품·약정 시점마다 다르므로 약정서와 은행연합회 소비자포털 비교공시를 확인하세요.</li>
+        <li><strong>상환 계산 가정</strong>: 원 단위 월복리, 매월 말 상환, 각 회차 이자·상환액은 원 단위 반올림하고 마지막 회차에서 잔액을 정리합니다. 실제 금융회사 산정과 원 단위 차이가 있을 수 있습니다.</li>
+        <li><strong>대환 손익분기</strong>: 같은 잔액·같은 남은 기간·같은 상환방식으로 금리만 바꿨다고 가정하고, 초기 비용(중도상환수수료 + 기타 대환비용)을 월별 상환액 절감 누적으로 회수하는 시점을 계산합니다. 새 금리는 만기까지 유지된다고 가정합니다.</li>
+        <li><strong>출처</strong>: 금융위원회 보도자료(2025.1.9. 중도상환수수료율 인하, 2025.12.30. 2026년 새해부터 달라지는 금융제도), KB국민은행 상품공시실(중도상환수수료, 2026.1.1. 적용), 전국은행연합회 소비자포털.</li>
+      </ul>
+
+      <h3>가정과 한계</h3>
+      <ul class="note-list">
+        <li>변동금리 대출은 계산 시점의 금리가 만기까지 유지된다고 가정합니다. 실제로는 기준금리 변동에 따라 월 상환금과 총 이자가 달라집니다.</li>
+        <li>중도상환수수료는 실제 상환금액·약정 당시 요율·상환 시점에 따라 달라지며, 일부 은행은 일정 금액(예: 연간 일정 한도)까지 수수료를 면제합니다.</li>
+        <li>중도상환수수료 계산에서는 중도상환금액이 대출 잔액 이내라고 가정합니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="faq" aria-labelledby="h-faq">
+      <h2 id="h-faq">자주 묻는 질문</h2>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>원리금균등상환과 원금균등상환은 무엇이 다른가요?</summary>
+          <div class="faq-body"><p>원리금균등은 매달 내는 금액이 같고 초기에는 이자 비중이 큽니다. 원금균등은 원금을 매달 똑같이 나눠 갚아 월 상환금이 점점 줄어들고, 같은 금리·기간이면 총 이자가 원리금균등보다 적습니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>중도상환수수료는 언제 면제되나요?</summary>
+          <div class="faq-body"><p>금융소비자보호법 제20조에 따라 대출 실행일부터 3년이 지난 뒤에는 중도상환수수료가 부과되지 않습니다. 대출기간이 3년보다 길어도 수수료 계산에서는 대출일로부터 3년째 되는 날을 만기일로 보기 때문에, 3년이 지나면 잔존일수가 0이 되어 수수료가 0원이 됩니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>중도상환수수료 계산 예시는 어떻게 되나요?</summary>
+          <div class="faq-body"><p>예를 들어 2026년 1월 1일 실행한 3년 만기 대출 1억 원을 2027년 1월 1일 전액 상환하면(수수료율 0.55%, 부과기간 1,096일, 잔존 731일) 1억 원 × 0.55% × 731 ÷ 1,096 = 366,833원입니다. 실행 3년 후(2029년 1월 1일)에는 수수료가 0원입니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>만기일시상환은 매달 얼마를 내나요?</summary>
+          <div class="faq-body"><p>만기일시상환은 만기까지 원금은 갚지 않고 매달 이자만 냅니다. 마지막 달에 원금과 그 달 이자를 함께 갚습니다. 월 납입 부담은 가장 낮지만, 같은 조건이면 세 방식 중 총 이자가 가장 많습니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>금리 갈아타기(대환)는 언제 이득인가요?</summary>
+          <div class="faq-body"><p>새 대출로 바꿔 줄어드는 이자가 중도상환수수료·기타 비용을 남은 대출기간 안에 회수하면 이득입니다. 「대환 손익분기」 탭에서 초기 비용을 월별 절감액으로 회수하는 시점(개월)과 남은 기간 순 절감액을 확인할 수 있습니다. 중도상환수수료율은 약정서와 은행연합회 비교공시에서 확인하세요.</p></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <nav class="footer-nav" aria-label="하단 이동">
+        <a href="index.html">허브 홈</a>
+        <a href="salary.html">연봉·월급 실수령액</a>
+        <a href="loan.html">대출 이자·중도상환수수료</a>
+        <a href="severance.html">퇴직금·실업급여</a>
+      </nav>
+      <div class="footer-block">
+        <h2>기준 연도 · 출처 · 최종 확인일</h2>
+        <p style="margin:0">기준 연도: 2026년 · 적용 기준: 중도상환수수료 3년 면제(금융소비자보호법 제20조), 금융위원회 개편방안(2025.1.13. 시행), KB국민은행 2026.1.1. 신규취급 공시 요율 · 출처: 금융위원회, KB국민은행 상품공시실, 전국은행연합회 · 최종 확인일: 2026-12-25</p>
+      </div>
+      <p class="disclaimer">모든 결과값은 법적 효력이 없는 참고용이며, 본 계산기는 세법·금융 상품 변경을 실시간 반영하지 않을 수 있습니다. 실제 세액 및 상환금은 개인 상황·기관마다 상이할 수 있으므로 반드시 공신력 있는 기관의 상담을 거치십시오.</p>
+      <p class="privacy">모든 계산은 브라우저 안에서만 처리되며, 입력값은 어떠한 서버에도 전송·저장되지 않습니다.</p>
+      <div class="footer-meta">
+        <span>내부 검수용 로컬 MVP 프로토타입</span>
+        <span>최종 확인일 2026-12-25</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/calc-loan.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/page-loan.js"></script>
+</body>
+</html>
