@@ -251,6 +251,23 @@
 
   // ── 금리 갈아타기(대환) 손익분기 ─────────────────────────────
   /**
+   * 초기 비용을 월별 상환액 절감 누적으로 처음 회수하는 개월 수
+   * - 초기 비용 0원이면 총 상환액이 줄어드는 경우 즉시(0개월) 회수
+   * - 남은 기간 안에 회수하지 못하면 null
+   */
+  function refiBreakEven(cur, neu, initialCost, months) {
+    if (initialCost <= 0) {
+      return (cur.totalPayment > neu.totalPayment) ? 0 : null;
+    }
+    var cumulative = 0;
+    for (var i = 0; i < months; i++) {
+      cumulative += cur.schedule[i].payment - neu.schedule[i].payment;
+      if (cumulative >= initialCost) return i + 1;
+    }
+    return null;
+  }
+
+  /**
    * 같은 잔액·같은 남은 기간으로 금리만 바꿀 때의 손익분기 계산
    * - 초기 비용 = 중도상환수수료 + 기타 대환비용(인지세·설정비 등)
    * - 월별 절감액을 누적해 초기 비용을 회수하는 시점(개월)을 찾습니다.
@@ -298,17 +315,7 @@
     if (!neu.ok) return { ok: false, errors: neu.errors };
 
     var initialCost = fee + other;
-    var cumulative = 0;
-    var breakEven = null;
-    if (initialCost <= 0) {
-      // 초기 비용이 0원이면 절감이 생기는 즉시(0개월) 본전
-      breakEven = (cur.totalPayment > neu.totalPayment) ? 0 : null;
-    } else {
-      for (var i = 0; i < months; i++) {
-        cumulative += cur.schedule[i].payment - neu.schedule[i].payment;
-        if (breakEven === null && cumulative >= initialCost) breakEven = i + 1;
-      }
-    }
+    var breakEven = refiBreakEven(cur, neu, initialCost, months);
 
     var totalPaymentSaving = cur.totalPayment - neu.totalPayment;
     var totalInterestSaving = cur.totalInterest - neu.totalInterest;
@@ -341,12 +348,61 @@
     };
   }
 
+  /**
+   * 추가 부대비용별 손익분기 민감도
+   * - 현재 입력된 금리·잔액·남은 기간·중도상환수수료는 고정하고, 기타 대환 비용(부대비용)만
+   *   0원·50만·100만·200만·300만 원(현재 입력값이 다르면 그 값도 한 행 추가)으로 바꿔 비교합니다.
+   * - 총 전환 비용 = 중도상환수수료 + 해당 부대비용
+   * - 회수 개월 수는 computeRefinance와 같은 누적 상환액 절감 기준(refiBreakEven)
+   * - 3년(남은 기간이 36개월보다 짧으면 남은 기간) 순절감액 = 그 기간 누적 상환액 절감 − 총 전환 비용
+   * @param {Object} input computeRefinance와 같은 입력
+   */
+  function computeRefiSensitivity(input) {
+    var base = computeRefinance(input);
+    if (!base.ok) return { ok: false, errors: base.errors };
+
+    var presets = [0, 500000, 1000000, 2000000, 3000000];
+    var currentOther = base.otherCosts;
+    var extras = presets.slice();
+    if (extras.indexOf(currentOther) === -1) extras.push(currentOther);
+    extras.sort(function (a, b) { return a - b; });
+
+    var horizon = Math.min(36, base.remainingMonths);
+    var cumulative = 0;
+    for (var i = 0; i < horizon; i++) {
+      cumulative += base.current.schedule[i].payment - base.newLoan.schedule[i].payment;
+    }
+
+    var rows = extras.map(function (extra) {
+      var totalCost = base.prepaymentFee + extra;
+      return {
+        extraCost: extra,
+        totalCost: totalCost,
+        breakEvenMonths: refiBreakEven(base.current, base.newLoan, totalCost, base.remainingMonths),
+        horizonNetSaving: cumulative - totalCost,
+        isCurrent: extra === currentOther
+      };
+    });
+
+    return {
+      ok: true,
+      errors: [],
+      horizonMonths: horizon,
+      horizonIsPartialTerm: horizon < base.remainingMonths,
+      currentOtherCosts: currentOther,
+      prepaymentFee: base.prepaymentFee,
+      rateNotLower: base.rateNotLower,
+      rows: rows
+    };
+  }
+
   root.LoanCalc = {
     LIMITS: LIMITS,
     METHODS: METHODS,
     computeLoan: computeLoan,
     computePrepayment: computePrepayment,
     computeRefinance: computeRefinance,
+    computeRefiSensitivity: computeRefiSensitivity,
     parseDate: parseDate,
     fmtDate: fmtDate,
     daysBetween: daysBetween,

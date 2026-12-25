@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>2026 대출 이자·중도상환수수료 계산기 | 계산기 허브</title>
-  <meta name="description" content="원리금균등·원금균등·만기일시상환의 월 상환금과 총 이자, 중도상환수수료, 그리고 금리 갈아타기(대환) 시 중도상환수수료를 회수하는 손익분기 개월과 총 절감액을 계산합니다.">
+  <title>2026 대출 이자·중도상환수수료·대환 손익분기 계산기 | 계산기 허브</title>
+  <meta name="description" content="원리금균등·원금균등·만기일시상환의 월 상환금과 총 이자, 3년 기준 중도상환수수료, 그리고 대환(금리 갈아타기) 손익분기 개월·부대비용별 회수 기간 민감도·총 절감액을 계산합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2026 대출 이자·중도상환수수료·대환 손익분기 계산기 | 계산기 허브">
+  <meta property="og:description" content="원리금균등·원금균등·만기일시상환의 월 상환금과 총 이자, 3년 기준 중도상환수수료, 대환(금리 갈아타기) 손익분기와 부대비용별 회수 기간 민감도를 계산합니다.">
+  <meta property="og:url" content="https://bbackdama-ui.github.io/calc-hub/loan.html">
+  <meta property="og:locale" content="ko_KR">
   <meta name="theme-color" content="#1d4ed8">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -27,11 +32,11 @@
   </header>
 
   <main id="main" class="wrap">
-    <nav class="crumb" aria-label="현재 위치"><a href="index.html">계산기 허브</a> › 대출 이자·중도상환수수료</nav>
+    <nav class="crumb" aria-label="현재 위치"><a href="index.html">계산기 허브</a> › 대출 이자·중도상환수수료·대환 손익분기</nav>
 
     <header class="page-head">
-      <h1>대출 이자·중도상환수수료 계산기</h1>
-      <p class="lead">상환방식별 월 상환금·총 이자·스케줄과 3년 기준 중도상환수수료, <strong>금리 갈아타기(대환) 손익분기</strong>를 한 번에 계산합니다.</p>
+      <h1>대출 이자·중도상환수수료·대환 손익분기 계산기</h1>
+      <p class="lead">상환방식별 월 상환금·총 이자·스케줄과 3년 기준 중도상환수수료, <strong>대환(금리 갈아타기) 손익분기</strong>·부대비용별 회수 기간 민감도까지 한 번에 계산합니다.</p>
       <div class="meta-badges">
         <span class="badge">원리금균등 · 원금균등 · 만기일시</span>
         <span class="badge">중도상환수수료 3년 기준</span>
@@ -397,11 +402,12 @@
             </div>
 
             <div class="field span-2">
-              <label for="f-otherCosts">기타 대환 비용 <span class="hint">선택 · 인지세·설정비 등</span></label>
+              <label for="f-otherCosts">기타 대환 비용 (부대비용) <span class="hint">선택 · 인지세·근저당 설정/말소·보증료 등</span></label>
               <div class="input-with-unit">
-                <input id="f-otherCosts" name="otherCosts" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="0">
+                <input id="f-otherCosts" name="otherCosts" type="text" inputmode="numeric" autocomplete="off" data-number placeholder="0" aria-describedby="h-otherCosts">
                 <span class="unit">원</span>
               </div>
+              <span class="hint" id="h-otherCosts">인지세·근저당 설정/말소 등록비·보증료 등. 모르면 비워두세요 — 0원/미입력이면 결과에 '부대비용 미반영' 경고가 표시됩니다.</span>
               <span class="field-error" id="e-otherCosts" role="alert" hidden></span>
             </div>
           </div>
@@ -424,6 +430,11 @@
               <span>초기 비용 <strong id="rf-initial-cost">-</strong></span>
               <span>남은 기간 순 절감액 <strong id="rf-net-saving">-</strong></span>
             </p>
+          </div>
+
+          <div id="refi-cost-warning" class="callout warn refi-warning" role="note" hidden>
+            <strong class="refi-warning-title"><span class="badge warn">부대비용 미반영</span> 미입력/0원 기준</strong>
+            <p>인지세·근저당 설정/말소·보증료 등 부대비용이 반영되지 않았습니다. 실제 회수 시점(손익분기)은 더 늦어질 수 있습니다.</p>
           </div>
 
           <div class="kv-grid">
@@ -460,6 +471,23 @@
             </table>
           </div>
 
+          <h3 id="h-refi-sensitivity">추가 부대비용별 회수 기간 민감도</h3>
+          <div class="data-wrap">
+            <table class="data-table sens" aria-labelledby="h-refi-sensitivity">
+              <caption>중도상환수수료와 대출 조건은 그대로 두고, 기타 대환 비용(부대비용)만 바꿨을 때의 회수 시점과 순절감액입니다.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">추가 부대비용</th>
+                  <th scope="col">총 전환 비용</th>
+                  <th scope="col">회수 개월</th>
+                  <th scope="col" id="sens-horizon-th">3년 순절감액</th>
+                </tr>
+              </thead>
+              <tbody id="refi-sensitivity-tbody"></tbody>
+            </table>
+          </div>
+          <p class="card-note" id="refi-sensitivity-note">※ 3년 순절감액 = 3년(36개월) 누적 상환액 절감 − 총 전환 비용. 남은 기간이 36개월보다 짧으면 남은 기간 기준입니다. 강조된 행이 현재 입력값입니다.</p>
+
           <ul class="note-list" id="refi-notes"></ul>
         </div>
       </section>
@@ -479,7 +507,7 @@
         <li><strong>요율 개편</strong>: 금융위원회 「중도상환수수료 부과체계 개선방안」 2025.1.13. 시행(실비용만 반영), 상호금융권은 2026.1.1.부터 시행.</li>
         <li><strong>수수료율 예시</strong>: KB국민은행 2026.1.1. 이후 신규취급 대출 공시 기준 — 주택담보 변동 0.55%·고정 등 0.75%, 신용 변동 0.11%·고정 등 0.18%, 보증서·기타담보 변동 0.54%·그 외 0.96%. 은행·상품·약정 시점마다 다르므로 약정서와 은행연합회 소비자포털 비교공시를 확인하세요.</li>
         <li><strong>상환 계산 가정</strong>: 원 단위 월복리, 매월 말 상환, 각 회차 이자·상환액은 원 단위 반올림하고 마지막 회차에서 잔액을 정리합니다. 실제 금융회사 산정과 원 단위 차이가 있을 수 있습니다.</li>
-        <li><strong>대환 손익분기</strong>: 같은 잔액·같은 남은 기간·같은 상환방식으로 금리만 바꿨다고 가정하고, 초기 비용(중도상환수수료 + 기타 대환비용)을 월별 상환액 절감 누적으로 회수하는 시점을 계산합니다. 새 금리는 만기까지 유지된다고 가정합니다.</li>
+        <li><strong>대환 손익분기</strong>: 같은 잔액·같은 남은 기간·같은 상환방식으로 금리만 바꿨다고 가정하고, 초기 비용(중도상환수수료 + 기타 대환비용)을 월별 상환액 절감 누적으로 회수하는 시점을 계산합니다. 새 금리는 만기까지 유지된다고 가정합니다. 인지세·근저당 설정/말소·보증료 등 부대비용은 입력값 기준이며, 0원/미입력이면 결과에 경고를 표시하고 민감도 표로 부대비용별 회수 시점을 함께 보여줍니다.</li>
         <li><strong>출처</strong>: 금융위원회 보도자료(2025.1.9. 중도상환수수료율 인하, 2025.12.30. 2026년 새해부터 달라지는 금융제도), KB국민은행 상품공시실(중도상환수수료, 2026.1.1. 적용), 전국은행연합회 소비자포털.</li>
       </ul>
 
@@ -512,7 +540,7 @@
         </details>
         <details class="faq-item">
           <summary>금리 갈아타기(대환)는 언제 이득인가요?</summary>
-          <div class="faq-body"><p>새 대출로 바꿔 줄어드는 이자가 중도상환수수료·기타 비용을 남은 대출기간 안에 회수하면 이득입니다. 「대환 손익분기」 탭에서 초기 비용을 월별 절감액으로 회수하는 시점(개월)과 남은 기간 순 절감액을 확인할 수 있습니다. 중도상환수수료율은 약정서와 은행연합회 비교공시에서 확인하세요.</p></div>
+          <div class="faq-body"><p>새 대출로 바꿔 줄어드는 이자가 중도상환수수료·부대비용(인지세·근저당 설정/말소·보증료 등)을 남은 대출기간 안에 회수하면 이득입니다. 「대환 손익분기」 탭에서 초기 비용을 월별 절감액으로 회수하는 시점(개월)과 남은 기간 순 절감액을 확인할 수 있습니다. 부대비용을 비워두거나 0원으로 두면 결과에 경고가 표시되고, 「추가 부대비용별 회수 기간 민감도」 표에서 0원·50만·100만·200만·300만 원일 때의 회수 시점을 비교할 수 있습니다. 중도상환수수료율은 약정서와 은행연합회 비교공시에서 확인하세요.</p></div>
         </details>
       </div>
     </section>

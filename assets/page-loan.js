@@ -383,6 +383,10 @@
   var refiCompare = document.getElementById('refi-compare-tbody');
   var refiCost = document.getElementById('refi-cost-tbody');
   var refiNotes = document.getElementById('refi-notes');
+  var refiWarning = document.getElementById('refi-cost-warning');
+  var refiSensTbody = document.getElementById('refi-sensitivity-tbody');
+  var sensHorizonTh = document.getElementById('sens-horizon-th');
+  var sensNote = document.getElementById('refi-sensitivity-note');
 
   var rBalance = document.getElementById('f-balance');
   var rCurRate = document.getElementById('f-currentRate');
@@ -413,6 +417,55 @@
     return m + '개월' + (y > 0 ? ' (' + y + '년' + (r > 0 ? ' ' + r + '개월' : '') + ')' : '');
   }
 
+  function extraCostText(n) {
+    if (n === 0) return '0원';
+    if (n % 10000 === 0) return CH.fmt(n / 10000) + '만 원';
+    return CH.fmtWon(n);
+  }
+
+  function sensMonthsText(m) {
+    if (m === null || m === undefined) return '회수 불가';
+    if (m === 0) return '즉시';
+    return m + '개월';
+  }
+
+  function renderRefiSensitivity(sens) {
+    if (!refiSensTbody) return;
+    refiSensTbody.textContent = '';
+    if (!sens || !sens.ok) return;
+    var h = sens.horizonMonths;
+    var horizonLabel = h === 36 ? '3년' : h + '개월';
+    if (sensHorizonTh) sensHorizonTh.textContent = horizonLabel + ' 순절감액';
+    if (sensNote) {
+      sensNote.textContent = '※ ' + horizonLabel + ' 순절감액 = ' + (h === 36 ? '3년(36개월)' : '남은 ' + h + '개월')
+        + ' 누적 상환액 절감 − 총 전환 비용. 강조된 행(' + extraCostText(sens.currentOtherCosts) + ')이 현재 입력값입니다.';
+    }
+    sens.rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      if (row.isCurrent) tr.className = 'highlight';
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.appendChild(document.createTextNode(extraCostText(row.extraCost)));
+      if (row.isCurrent) {
+        var now = document.createElement('span');
+        now.className = 'sens-now';
+        now.textContent = '현재';
+        th.appendChild(now);
+      }
+      tr.appendChild(th);
+      var tdTotal = cell(CH.fmtWon(row.totalCost));
+      tdTotal.className = 'num';
+      tr.appendChild(tdTotal);
+      var tdMonth = cell(sensMonthsText(row.breakEvenMonths));
+      tdMonth.className = 'num';
+      tr.appendChild(tdMonth);
+      var tdNet = cell((row.horizonNetSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(row.horizonNetSaving)) + '원');
+      tdNet.className = 'num';
+      tr.appendChild(tdNet);
+      refiSensTbody.appendChild(tr);
+    });
+  }
+
   function addRefiRow(tbody, label, c, n, diff, isPct) {
     var tr = document.createElement('tr');
     tr.appendChild(cell(label, 'th'));
@@ -433,10 +486,13 @@
     refiCost.appendChild(tr);
   }
 
-  function renderRefi(res) {
+  function renderRefi(res, sens) {
     lastRefi = res;
     refiError.hidden = true;
     refiBody.hidden = false;
+
+    var missingOther = !(res.otherCosts > 0);
+    if (refiWarning) refiWarning.hidden = !missingOther;
 
     var ok = res.worthwhile && res.breakEvenMonths !== null;
     refiHero.className = 'result-hero' + (ok ? '' : ' warn');
@@ -466,13 +522,15 @@
     // 비용·절감 요약
     refiCost.textContent = '';
     addRefiCostRow('중도상환수수료', CH.fmtWon(res.prepaymentFee), '입력값 (대환 시 기존 대출 상환 비용)');
-    addRefiCostRow('기타 대환 비용', CH.fmtWon(res.otherCosts), '인지세·설정비 등 입력값');
+    addRefiCostRow('기타 대환 비용', CH.fmtWon(res.otherCosts), '인지세·근저당 설정/말소·보증료 등 입력값 (미입력 시 0원)');
     addRefiCostRow('초기 비용 합계', CH.fmtWon(res.initialCost), '중도상환수수료 + 기타 비용', true);
     addRefiCostRow('월 절감액 (첫 달)', (res.monthlyPaymentSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(res.monthlyPaymentSaving)) + '원', '현재 월 상환금 − 새 월 상환금');
     addRefiCostRow('월 이자 절감 (첫 달)', (res.monthlyInterestSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(res.monthlyInterestSaving)) + '원', '첫 달 이자 차이');
     addRefiCostRow('손익분기', monthsText(res.breakEvenMonths), '초기 비용을 누적 절감액으로 회수하는 시점');
     addRefiCostRow('총 이자 절감액', (res.totalInterestSaving >= 0 ? '' : '−') + CH.fmt(Math.abs(res.totalInterestSaving)) + '원', '남은 기간 전체 이자 차이');
     addRefiCostRow('초기 비용 차감 후 순 절감액', (res.netSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(res.netSaving)) + '원', '총 상환액 절감 − 초기 비용', true);
+
+    renderRefiSensitivity(sens);
 
     // 메모
     refiNotes.textContent = '';
@@ -481,8 +539,12 @@
       '새 대출 금리는 만기까지 그대로 유지된다고 가정했습니다(변동금리는 가정 정보로만 확인).',
       '손익분기 개월 = 초기 비용을 월별 절감액 누적으로 처음 회수하는 시점입니다. 초기 비용이 0원이면 즉시 회수로 표시합니다.',
       '중도상환수수료·기타 비용은 입력값이며, 실제 비용은 약정서·금융회사 공시에 따릅니다. 대출 실행일부터 3년이 지나면 중도상환수수료는 0원입니다.',
+      '민감도 표의 순절감액 = 3년(남은 기간이 36개월보다 짧으면 남은 기간) 누적 상환액 절감 − 총 전환 비용입니다.',
       '대환 과정의 신용조회·서류 비용과 기존 대출의 약정 조건 변동은 반영하지 않았습니다.'
     ];
+    if (res.otherCosts <= 0) {
+      notes.unshift('인지세·근저당 설정/말소·보증료 등 부대비용이 0원(미입력) 기준입니다. 부대비용을 반영하면 실제 손익분기(회수 시점)는 더 늦어질 수 있습니다. 아래 민감도 표를 참고하세요.');
+    }
     if (res.rateNotLower) {
       notes.unshift('새 대출 금리가 현재 금리와 같거나 높아 이자 절감 효과가 없습니다. 금리 조건을 다시 확인해 주세요.');
     } else if (res.breakEvenMonths === null) {
@@ -496,7 +558,8 @@
   }
 
   function runRefi(showValidation, focusFirst) {
-    var res = LC.computeRefinance(readRefi());
+    var input = readRefi();
+    var res = LC.computeRefinance(input);
     if (!res.ok) {
       if (showValidation) {
         lastRefi = null;
@@ -508,7 +571,7 @@
       return;
     }
     CH.clearErrors(refiForm);
-    renderRefi(res);
+    renderRefi(res, LC.computeRefiSensitivity(input));
   }
 
   function buildRefiText() {
@@ -520,6 +583,9 @@
     lines.push('· 초기 비용 ' + CH.fmtWon(r.initialCost) + ' (중도상환수수료 ' + CH.fmtWon(r.prepaymentFee) + ' + 기타 ' + CH.fmtWon(r.otherCosts) + ')');
     lines.push('· 월 이자 절감(첫 달) ' + CH.fmtWon(r.monthlyInterestSaving) + ' · 월 상환금 절감(첫 달) ' + CH.fmtWon(r.monthlyPaymentSaving));
     lines.push('· 손익분기 ' + monthsText(r.breakEvenMonths) + ' · 총 이자 절감 ' + CH.fmtWon(r.totalInterestSaving) + ' · 순 절감 ' + CH.fmtWon(r.netSaving));
+    if (r.otherCosts <= 0) {
+      lines.push('· ※ 부대비용 미반영(0원 기준) — 인지세·근저당 설정/말소·보증료 등을 반영하면 실제 회수 시점은 더 늦어질 수 있습니다.');
+    }
     lines.push('');
     lines.push('※ 참고용 계산 결과 (기준 확인일 2026-12-25)');
     return lines.join('\n');
@@ -569,4 +635,31 @@
 
   CH.bindCopyButton(document.getElementById('btn-refi-copy'), buildRefiText);
   CH.bindShareButton(document.getElementById('btn-refi-share'), function () { return '대환 손익분기 계산 결과'; }, buildRefiText);
+
+  // ═══════════════════════════════════════════════════════════
+  // 4) #refi 딥링크 — 대환 손익분기 탭 자동 활성화 + 부드러운 스크롤
+  // ═══════════════════════════════════════════════════════════
+  function activateRefiFromHash(smooth) {
+    if (location.hash !== '#refi') return;
+    var tab = document.getElementById('tab-refi');
+    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    var panel = document.getElementById('panel-refi');
+    if (panel) {
+      window.requestAnimationFrame(function () {
+        panel.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      });
+    }
+  }
+  window.addEventListener('hashchange', function () { activateRefiFromHash(true); });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href$="#refi"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href === '#refi') {
+      ev.preventDefault();
+      if (location.hash === '#refi') activateRefiFromHash(true);
+      else location.hash = 'refi';
+    }
+  });
+  activateRefiFromHash(true);
 })();
