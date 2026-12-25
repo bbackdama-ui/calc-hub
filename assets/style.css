@@ -258,6 +258,36 @@ input[readonly] { background: #f1f5f9; color: var(--ink-2); border-color: var(--
 .refi-warning p { margin: 6px 0 0; }
 
 #panel-refi { scroll-margin-top: 64px; }
+#refi-input-card, #loan-input-card { scroll-margin-top: 68px; }
+
+/* ── 대환 결과: 결론 한 줄 · 체크리스트 · 공유 토글 · 로컬 저장 안내 ── */
+.refi-conclusion { margin: 8px 0 0; font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.45; }
+.refi-conclusion .refi-cond { color: var(--warn); }
+.checklist-card {
+  border: 1px solid var(--line); border-radius: 12px; background: #f8fafc;
+  padding: 12px 14px; margin: 14px 0 0;
+}
+.checklist-card h3 { margin: 0 0 4px; font-size: 15px; }
+.refi-checklist-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.check-row { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); font-weight: 600; cursor: pointer; }
+.check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+.check-row input:checked + span { color: var(--muted); text-decoration: line-through; }
+.refi-share-box {
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 14px 0 10px;
+  background: #fff;
+}
+.refi-share-box .actions { margin: 10px 0 0; }
+.share-toggle { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.share-toggle input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+.share-toggle > span { font-size: 14px; font-weight: 800; color: var(--ink); }
+.share-toggle small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.refi-details { margin-top: 18px; }
+.local-save-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line);
+  font-size: 12.5px; color: var(--muted);
+}
+.local-save-note .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
 .quick-refi { margin: 0 0 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 
 @media (max-width: 560px) {

@@ -53,7 +53,7 @@
 
     <!-- ══ 패널 1: 대출 이자 ══ -->
     <div id="panel-loan" data-panel="loan" role="tabpanel" aria-labelledby="tab-loan">
-      <section class="card" aria-labelledby="h-loan-input">
+      <section class="card" id="loan-input-card" aria-labelledby="h-loan-input">
         <h2 id="h-loan-input">대출 조건 입력</h2>
         <form id="loan-form" novalidate>
           <div class="form-grid cols-2">
@@ -125,6 +125,10 @@
             <button type="submit" class="btn btn-primary btn-block" id="btn-loan-calc">상환금 계산하기</button>
           </div>
         </form>
+        <div class="local-save-note" id="loan-save-note">
+          <span>입력값은 이 기기에만 임시 저장되며 서버로 전송되지 않습니다.</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-loan-reset">초기화</button>
+        </div>
       </section>
 
       <section class="card result-card" id="loan-result" aria-labelledby="h-loan-result">
@@ -317,7 +321,7 @@
 
     <!-- ══ 패널 3: 금리 갈아타기(대환) 손익분기 ══ -->
     <div id="panel-refi" data-panel="refi" role="tabpanel" aria-labelledby="tab-refi" hidden>
-      <section class="card" aria-labelledby="h-refi-input">
+      <section class="card" id="refi-input-card" aria-labelledby="h-refi-input">
         <h2 id="h-refi-input">대환 조건 입력</h2>
         <p class="small mt-0">지금 대출을 더 낮은 금리로 갈아탈 때 <strong>중도상환수수료를 언제 회수하는지(손익분기)</strong>와 남은 기간 총 절감액을 계산합니다.</p>
         <form id="refi-form" novalidate>
@@ -416,15 +420,21 @@
             <button type="submit" class="btn btn-primary btn-block" id="btn-refi-calc">대환 손익분기 계산하기</button>
           </div>
         </form>
+        <div class="local-save-note" id="refi-save-note">
+          <span>입력값은 이 기기에만 임시 저장되며 서버로 전송되지 않습니다.</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-reset">초기화</button>
+        </div>
       </section>
 
       <section class="card result-card" id="refi-result" aria-labelledby="h-refi-result">
         <h2 id="h-refi-result">손익분기 결과</h2>
         <div id="refi-result-error" class="result-error" role="alert" hidden></div>
         <div id="refi-result-body" hidden aria-live="polite">
+          <!-- ① 결론 한 줄 -->
           <div class="result-hero" id="rf-hero">
             <p class="label" id="rf-hero-label">손익분기 (대환 후 회수 시점)</p>
             <p class="value" id="rf-breakeven">-</p>
+            <p class="refi-conclusion" id="rf-conclusion"></p>
             <p class="sub">
               <span>월 이자 절감(첫 달) <strong id="rf-monthly-int">-</strong></span>
               <span>초기 비용 <strong id="rf-initial-cost">-</strong></span>
@@ -437,40 +447,7 @@
             <p>인지세·근저당 설정/말소·보증료 등 부대비용이 반영되지 않았습니다. 실제 회수 시점(손익분기)은 더 늦어질 수 있습니다.</p>
           </div>
 
-          <div class="kv-grid">
-            <div class="kv"><p class="k">현재 월 상환금</p><p class="v" id="rf-cur-payment">-</p></div>
-            <div class="kv"><p class="k">새 대출 월 상환금</p><p class="v" id="rf-new-payment">-</p></div>
-            <div class="kv"><p class="k">총 이자 절감액</p><p class="v" id="rf-total-int-saving">-</p></div>
-            <div class="kv"><p class="k">중도상환수수료</p><p class="v" id="rf-fee">-</p></div>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-copy">📋 결과 요약 복사</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-share">↗ 공유</button>
-          </div>
-
-          <h3>현재 대출 vs 새 대출 비교</h3>
-          <div class="data-wrap">
-            <table class="data-table cmp4">
-              <caption>같은 잔액·같은 남은 기간·같은 상환방식을 적용했습니다. (금액 단위: 원, 차이 = 현재 − 새 대출)</caption>
-              <thead>
-                <tr><th scope="col">구분</th><th scope="col">현재 대출</th><th scope="col">새 대출</th><th scope="col">차이</th></tr>
-              </thead>
-              <tbody id="refi-compare-tbody"></tbody>
-            </table>
-          </div>
-
-          <h3>비용 · 절감 요약</h3>
-          <div class="data-wrap">
-            <table class="data-table">
-              <caption>손익분기 = 초기 비용(중도상환수수료 + 기타 비용)을 월별 절감액으로 회수하는 시점</caption>
-              <thead>
-                <tr><th scope="col">항목</th><th scope="col">값</th></tr>
-              </thead>
-              <tbody id="refi-cost-tbody"></tbody>
-            </table>
-          </div>
-
+          <!-- ② 비용별 민감도 표 -->
           <h3 id="h-refi-sensitivity">추가 부대비용별 회수 기간 민감도</h3>
           <div class="data-wrap">
             <table class="data-table sens" aria-labelledby="h-refi-sensitivity">
@@ -487,6 +464,66 @@
             </table>
           </div>
           <p class="card-note" id="refi-sensitivity-note">※ 3년 순절감액 = 3년(36개월) 누적 상환액 절감 − 총 전환 비용. 남은 기간이 36개월보다 짧으면 남은 기간 기준입니다. 강조된 행이 현재 입력값입니다.</p>
+
+          <!-- ③ 은행에 확인할 비용 체크리스트 -->
+          <section class="checklist-card" id="refi-checklist" aria-labelledby="h-refi-checklist">
+            <h3 id="h-refi-checklist">은행에 확인할 대환 비용 체크리스트</h3>
+            <p class="small mt-0">대환 전에 은행에 물어볼 비용 항목입니다. 체크 상태는 이 기기에만 임시 저장됩니다.</p>
+            <ul class="refi-checklist-list">
+              <li><label class="check-row"><input type="checkbox" data-bank-check="prepay-fee"><span>중도상환수수료(3년 경과 여부·요율)</span></label></li>
+              <li><label class="check-row"><input type="checkbox" data-bank-check="stamp-tax"><span>인지세(대출액별 부담분)</span></label></li>
+              <li><label class="check-row"><input type="checkbox" data-bank-check="mortgage"><span>근저당 설정/말소 비용</span></label></li>
+              <li><label class="check-row"><input type="checkbox" data-bank-check="guarantee"><span>보증료·취급수수료</span></label></li>
+              <li><label class="check-row"><input type="checkbox" data-bank-check="preferential-rate"><span>기존 대출 우대금리 해제 조건</span></label></li>
+            </ul>
+          </section>
+
+          <!-- ④ 공유·복사 (기본 금액 숨김 · '금액 포함 공유'를 켤 때만 금액 포함) -->
+          <div class="refi-share-box" id="refi-share-box">
+            <label class="share-toggle" for="chk-refi-include-amounts">
+              <input type="checkbox" id="chk-refi-include-amounts">
+              <span>금액 포함 공유<small>끄면 잔액·금리·금액 없이 회수 기간·월 부담 절감률·조건만 공유합니다.</small></span>
+            </label>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-copy">📋 결과 요약 복사</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-refi-share">↗ 공유</button>
+            </div>
+          </div>
+
+          <!-- ⑤ 조건 바꿔 다시 계산 -->
+          <button type="button" class="btn btn-primary btn-block" id="btn-refi-edit">조건 바꿔 다시 계산 ↑</button>
+
+          <!-- 상세: 비교 표 · 비용 요약 · 핵심 수치 -->
+          <div class="refi-details">
+            <h3>현재 대출 vs 새 대출 비교</h3>
+            <div class="data-wrap">
+              <table class="data-table cmp4">
+                <caption>같은 잔액·같은 남은 기간·같은 상환방식을 적용했습니다. (금액 단위: 원, 차이 = 현재 − 새 대출)</caption>
+                <thead>
+                  <tr><th scope="col">구분</th><th scope="col">현재 대출</th><th scope="col">새 대출</th><th scope="col">차이</th></tr>
+                </thead>
+                <tbody id="refi-compare-tbody"></tbody>
+              </table>
+            </div>
+
+            <h3>비용 · 절감 요약</h3>
+            <div class="data-wrap">
+              <table class="data-table">
+                <caption>손익분기 = 초기 비용(중도상환수수료 + 기타 비용)을 월별 절감액으로 회수하는 시점</caption>
+                <thead>
+                  <tr><th scope="col">항목</th><th scope="col">값</th></tr>
+                </thead>
+                <tbody id="refi-cost-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv"><p class="k">현재 월 상환금</p><p class="v" id="rf-cur-payment">-</p></div>
+              <div class="kv"><p class="k">새 대출 월 상환금</p><p class="v" id="rf-new-payment">-</p></div>
+              <div class="kv"><p class="k">총 이자 절감액</p><p class="v" id="rf-total-int-saving">-</p></div>
+              <div class="kv"><p class="k">중도상환수수료</p><p class="v" id="rf-fee">-</p></div>
+            </div>
+          </div>
 
           <ul class="note-list" id="refi-notes"></ul>
         </div>

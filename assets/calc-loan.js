@@ -337,6 +337,7 @@
       current: cur,
       newLoan: neu,
       monthlyPaymentSaving: cur.firstPayment - neu.firstPayment,
+      monthlyPaymentSavingPct: cur.firstPayment > 0 ? (cur.firstPayment - neu.firstPayment) / cur.firstPayment * 100 : 0,
       monthlyInterestSaving: cur.firstInterest - neu.firstInterest,
       totalPaymentSaving: totalPaymentSaving,
       totalInterestSaving: totalInterestSaving,

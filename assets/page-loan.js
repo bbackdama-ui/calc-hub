@@ -6,6 +6,30 @@
   var CH = window.CalcHub;
   var LC = window.LoanCalc;
 
+  // ── 기기 내 임시 저장 (localStorage 전용 · 서버 전송 없음) ──
+  var LS_KEYS = {
+    loan: 'calchub.loan.loanInputs.v1',
+    refi: 'calchub.loan.refiInputs.v1',
+    checklist: 'calchub.loan.refiChecklist.v1'
+  };
+  function lsGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function lsSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* 저장 불가 환경은 무시 */ }
+  }
+  function lsDel(key) {
+    try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }
+  function lsGetJson(key) {
+    var raw = lsGet(key);
+    if (!raw) return null;
+    try {
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : null;
+    } catch (e) { return null; }
+  }
+
   CH.initTabs('#calc-tabs');
 
   // ═══════════════════════════════════════════════════════════
@@ -22,8 +46,45 @@
   var principalInput = document.getElementById('f-principal');
   var rateInput = document.getElementById('f-annualRatePct');
   var monthsInput = document.getElementById('f-months');
+  var loanResetBtn = document.getElementById('btn-loan-reset');
+
+  var LOAN_DEFAULTS = (function () {
+    var m = loanForm.querySelector('input[name="method"]:checked');
+    return {
+      principal: principalInput.value,
+      annualRatePct: rateInput.value,
+      months: monthsInput.value,
+      method: m ? m.value : 'equalPayment'
+    };
+  })();
 
   var lastLoan = null;
+
+  function applyLoanValues(v) {
+    principalInput.value = typeof v.principal === 'string' ? v.principal : LOAN_DEFAULTS.principal;
+    rateInput.value = typeof v.annualRatePct === 'string' ? v.annualRatePct : LOAN_DEFAULTS.annualRatePct;
+    monthsInput.value = typeof v.months === 'string' ? v.months : LOAN_DEFAULTS.months;
+    var method = (typeof v.method === 'string' && LC.METHODS[v.method]) ? v.method : LOAN_DEFAULTS.method;
+    var radio = loanForm.querySelector('input[name="method"][value="' + method + '"]');
+    if (radio) radio.checked = true;
+  }
+
+  function saveLoanInputs() {
+    var m = loanForm.querySelector('input[name="method"]:checked');
+    lsSet(LS_KEYS.loan, JSON.stringify({
+      principal: principalInput.value,
+      annualRatePct: rateInput.value,
+      months: monthsInput.value,
+      method: m ? m.value : 'equalPayment'
+    }));
+  }
+
+  function restoreLoanInputs() {
+    var v = lsGetJson(LS_KEYS.loan);
+    if (!v) return false;
+    applyLoanValues(v);
+    return true;
+  }
 
   function readLoan() {
     var m = loanForm.querySelector('input[name="method"]:checked');
@@ -159,6 +220,7 @@
   var loanRunDebounced = CH.debounce(function () { runLoan(true, false); }, 220);
 
   function runLoan(showValidation, focusFirst) {
+    saveLoanInputs();
     var res = LC.computeLoan(readLoan());
     if (!res.ok) {
       if (showValidation) {
@@ -220,6 +282,23 @@
 
   CH.bindCopyButton(document.getElementById('btn-loan-copy'), buildLoanText);
   CH.bindShareButton(document.getElementById('btn-loan-share'), function () { return '대출 이자 계산 결과'; }, buildLoanText);
+
+  if (loanResetBtn) {
+    loanResetBtn.addEventListener('click', function () {
+      applyLoanValues(LOAN_DEFAULTS);
+      updateMonthsHint();
+      CH.clearErrors(loanForm);
+      runLoan(false, false);
+      lsDel(LS_KEYS.loan);
+      CH.toast('이 기기에 저장된 대출 입력값을 초기화했습니다.', 'ok');
+    });
+  }
+
+  // 직전 입력값 복원 (이 기기의 localStorage에 저장된 값만)
+  if (restoreLoanInputs()) {
+    updateMonthsHint();
+    runLoan(false, false);
+  }
 
   // ═══════════════════════════════════════════════════════════
   // 2) 중도상환수수료
@@ -396,7 +475,58 @@
   var rFee = document.getElementById('f-prepayFee');
   var rOther = document.getElementById('f-otherCosts');
 
+  var refiConclusion = document.getElementById('rf-conclusion');
+  var refiChecklist = document.getElementById('refi-checklist');
+  var refiResetBtn = document.getElementById('btn-refi-reset');
+  var refiEditBtn = document.getElementById('btn-refi-edit');
+  var includeAmountsChk = document.getElementById('chk-refi-include-amounts');
+
+  var REFI_DEFAULTS = {
+    balance: rBalance.value,
+    currentRatePct: rCurRate.value,
+    newRatePct: rNewRate.value,
+    remainingMonths: rMonths.value,
+    method: rMethod.value,
+    prepaymentFee: rFee.value,
+    otherCosts: rOther.value
+  };
+
   var lastRefi = null;
+
+  function applyRefiValues(v) {
+    rBalance.value = typeof v.balance === 'string' ? v.balance : REFI_DEFAULTS.balance;
+    rCurRate.value = typeof v.currentRatePct === 'string' ? v.currentRatePct : REFI_DEFAULTS.currentRatePct;
+    rNewRate.value = typeof v.newRatePct === 'string' ? v.newRatePct : REFI_DEFAULTS.newRatePct;
+    rMonths.value = typeof v.remainingMonths === 'string' ? v.remainingMonths : REFI_DEFAULTS.remainingMonths;
+    rMethod.value = (typeof v.method === 'string' && LC.METHODS[v.method]) ? v.method : REFI_DEFAULTS.method;
+    rFee.value = typeof v.prepaymentFee === 'string' ? v.prepaymentFee : REFI_DEFAULTS.prepaymentFee;
+    rOther.value = typeof v.otherCosts === 'string' ? v.otherCosts : REFI_DEFAULTS.otherCosts;
+  }
+
+  function saveRefiInputs() {
+    lsSet(LS_KEYS.refi, JSON.stringify({
+      balance: rBalance.value,
+      currentRatePct: rCurRate.value,
+      newRatePct: rNewRate.value,
+      remainingMonths: rMonths.value,
+      method: rMethod.value,
+      prepaymentFee: rFee.value,
+      otherCosts: rOther.value
+    }));
+  }
+
+  function restoreRefiInputs() {
+    var v = lsGetJson(LS_KEYS.refi);
+    if (!v) return false;
+    applyRefiValues(v);
+    return true;
+  }
+
+  function refiSavingPct(res) {
+    if (typeof res.monthlyPaymentSavingPct === 'number' && isFinite(res.monthlyPaymentSavingPct)) return res.monthlyPaymentSavingPct;
+    if (res.current.firstPayment > 0) return res.monthlyPaymentSaving / res.current.firstPayment * 100;
+    return 0;
+  }
 
   function readRefi() {
     return {
@@ -411,7 +541,7 @@
   }
 
   function monthsText(m) {
-    if (m === null || m === undefined) return '-';
+    if (m === null || m === undefined) return '남은 기간 내 회수 불가';
     if (m === 0) return '즉시 회수';
     var y = Math.floor(m / 12), r = m % 12;
     return m + '개월' + (y > 0 ? ' (' + y + '년' + (r > 0 ? ' ' + r + '개월' : '') + ')' : '');
@@ -502,6 +632,8 @@
     else if (res.breakEvenMonths === 0) be.innerHTML = '즉시 회수<small> (초기 비용 0원)</small>';
     else be.innerHTML = res.breakEvenMonths + '<small>개월</small>';
 
+    renderRefiConclusion(res, missingOther);
+
     document.getElementById('rf-monthly-int').textContent = (res.monthlyInterestSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(res.monthlyInterestSaving)) + '원';
     document.getElementById('rf-initial-cost').textContent = CH.fmtWon(res.initialCost);
     document.getElementById('rf-net-saving').textContent = (res.netSaving >= 0 ? '+' : '−') + CH.fmt(Math.abs(res.netSaving)) + '원';
@@ -557,7 +689,34 @@
     });
   }
 
+  function renderRefiConclusion(res, missingOther) {
+    if (!refiConclusion) return;
+    refiConclusion.textContent = '';
+    var pct = refiSavingPct(res);
+    var absPct = Math.abs(pct).toFixed(1);
+    var savingPart;
+    if (res.monthlyPaymentSaving > 0) savingPart = '월 상환액 ' + CH.fmtWon(res.monthlyPaymentSaving) + ' 절감(' + absPct + '%)';
+    else if (res.monthlyPaymentSaving < 0) savingPart = '월 상환액 ' + CH.fmtWon(-res.monthlyPaymentSaving) + ' 증가(' + absPct + '%)';
+    else savingPart = '월 상환액 변동 없음(0.0%)';
+
+    var bePart;
+    if (res.breakEvenMonths === null) bePart = '남은 기간 내 회수 불가';
+    else if (res.breakEvenMonths === 0) bePart = '즉시 회수';
+    else bePart = res.breakEvenMonths + '개월에 회수';
+
+    var parts = [savingPart, bePart];
+    if (missingOther) parts.push('미확인 비용 제외');
+    parts.forEach(function (t, idx) {
+      if (idx > 0) refiConclusion.appendChild(document.createTextNode(' · '));
+      var s = document.createElement('span');
+      s.textContent = t;
+      if (missingOther && idx === parts.length - 1) s.className = 'refi-cond';
+      refiConclusion.appendChild(s);
+    });
+  }
+
   function runRefi(showValidation, focusFirst) {
+    saveRefiInputs();
     var input = readRefi();
     var res = LC.computeRefinance(input);
     if (!res.ok) {
@@ -574,17 +733,43 @@
     renderRefi(res, LC.computeRefiSensitivity(input));
   }
 
+  function refiShareConditionLine(r) {
+    return '조건: 미확인 비용 제외(인지세·근저당 설정/말소·보증료 등 부대비용 미반영 — 실제 회수 시점은 더 늦어질 수 있음)';
+  }
+
+  /**
+   * 대환 결과 요약 텍스트
+   * - 기본값(금액 포함 공유 OFF): 회수 기간·월 부담 절감률·미확인 비용 조건만 포함 (잔액·금리·금액 미포함)
+   * - '금액 포함 공유'를 사용자가 켰을 때만 실제 금액·잔액·금리를 함께 포함
+   */
   function buildRefiText() {
     var r = lastRefi;
     if (!r) return null;
+    var includeAmounts = !!(includeAmountsChk && includeAmountsChk.checked);
+    var pct = refiSavingPct(r);
+    var pctAbs = Math.abs(pct).toFixed(1);
+    var pctLine = r.monthlyPaymentSaving < 0 ? '-' + pctAbs + '% (월 부담 증가)' : pctAbs + '%';
+
     var lines = [];
-    lines.push('[대환 손익분기 계산 · ' + r.methodLabel + ']');
-    lines.push('남은 잔액 ' + CH.fmtWon(r.balance) + ' · 현재 ' + r.currentRatePct + '% → 새 ' + r.newRatePct + '% · 남은 ' + r.remainingMonths + '개월');
-    lines.push('· 초기 비용 ' + CH.fmtWon(r.initialCost) + ' (중도상환수수료 ' + CH.fmtWon(r.prepaymentFee) + ' + 기타 ' + CH.fmtWon(r.otherCosts) + ')');
-    lines.push('· 월 이자 절감(첫 달) ' + CH.fmtWon(r.monthlyInterestSaving) + ' · 월 상환금 절감(첫 달) ' + CH.fmtWon(r.monthlyPaymentSaving));
-    lines.push('· 손익분기 ' + monthsText(r.breakEvenMonths) + ' · 총 이자 절감 ' + CH.fmtWon(r.totalInterestSaving) + ' · 순 절감 ' + CH.fmtWon(r.netSaving));
+    lines.push('[대환 손익분기 계산 결과]');
+    lines.push('· 회수 시점: ' + monthsText(r.breakEvenMonths));
+    lines.push('· 월 부담 절감률: ' + pctLine);
     if (r.otherCosts <= 0) {
-      lines.push('· ※ 부대비용 미반영(0원 기준) — 인지세·근저당 설정/말소·보증료 등을 반영하면 실제 회수 시점은 더 늦어질 수 있습니다.');
+      lines.push('· ' + refiShareConditionLine(r));
+    }
+
+    if (includeAmounts) {
+      lines.push('');
+      lines.push('— 금액 포함 상세 —');
+      lines.push('남은 잔액 ' + CH.fmtWon(r.balance) + ' · 현재 ' + r.currentRatePct + '% → 새 ' + r.newRatePct + '% · 남은 ' + r.remainingMonths + '개월 · ' + r.methodLabel);
+      lines.push('· 월 상환액 차이(첫 달) ' + (r.monthlyPaymentSaving >= 0 ? '+' : '-') + CH.fmtWon(Math.abs(r.monthlyPaymentSaving))
+        + ' (' + CH.fmt(r.current.firstPayment) + '원 → ' + CH.fmt(r.newLoan.firstPayment) + '원)');
+      lines.push('· 초기 비용 ' + CH.fmtWon(r.initialCost) + ' (중도상환수수료 ' + CH.fmtWon(r.prepaymentFee) + ' + 기타 ' + CH.fmtWon(r.otherCosts) + ')');
+      lines.push('· 월 이자 절감(첫 달) ' + CH.fmtWon(r.monthlyInterestSaving) + ' · 총 이자 절감 ' + CH.fmtWon(r.totalInterestSaving));
+      lines.push('· 순 절감액 ' + (r.netSaving >= 0 ? '+' : '-') + CH.fmtWon(Math.abs(r.netSaving)));
+    } else {
+      lines.push('');
+      lines.push('※ 이 요약은 회수 기간·절감률·조건만 담았습니다. (금액 포함 공유를 켜면 상세가 함께 포함됩니다)');
     }
     lines.push('');
     lines.push('※ 참고용 계산 결과 (기준 확인일 2026-12-25)');
@@ -635,6 +820,56 @@
 
   CH.bindCopyButton(document.getElementById('btn-refi-copy'), buildRefiText);
   CH.bindShareButton(document.getElementById('btn-refi-share'), function () { return '대환 손익분기 계산 결과'; }, buildRefiText);
+
+  // 은행 확인 체크리스트 — 체크 상태는 이 브라우저(localStorage)에만 임시 저장
+  function saveChecklistState() {
+    if (!refiChecklist) return;
+    var map = {};
+    CH.$$('input[data-bank-check]', refiChecklist).forEach(function (cb) {
+      if (cb.checked) map[cb.getAttribute('data-bank-check')] = true;
+    });
+    lsSet(LS_KEYS.checklist, JSON.stringify(map));
+  }
+  function restoreChecklistState() {
+    if (!refiChecklist) return;
+    var map = lsGetJson(LS_KEYS.checklist) || {};
+    CH.$$('input[data-bank-check]', refiChecklist).forEach(function (cb) {
+      cb.checked = !!map[cb.getAttribute('data-bank-check')];
+    });
+  }
+  if (refiChecklist) {
+    refiChecklist.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.matches && ev.target.matches('input[data-bank-check]')) saveChecklistState();
+    });
+    restoreChecklistState();
+  }
+
+  // 입력값 초기화 (저장값 삭제 + 기본값 복원)
+  if (refiResetBtn) {
+    refiResetBtn.addEventListener('click', function () {
+      applyRefiValues(REFI_DEFAULTS);
+      CH.clearErrors(refiForm);
+      runRefi(false, false);
+      lsDel(LS_KEYS.refi);
+      CH.toast('이 기기에 저장된 대환 입력값을 초기화했습니다.', 'ok');
+    });
+  }
+
+  // 조건 바꿔 다시 계산 → 입력 영역으로 부드럽게 이동
+  if (refiEditBtn) {
+    refiEditBtn.addEventListener('click', function () {
+      var inputCard = document.getElementById('refi-input-card');
+      if (inputCard) inputCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (rBalance && rBalance.focus) {
+        try { rBalance.focus({ preventScroll: true }); } catch (e) { rBalance.focus(); }
+      }
+    });
+  }
+
+  // 직전 입력값 복원 (이 기기의 localStorage에 저장된 값만)
+  if (restoreRefiInputs()) {
+    runRefi(false, false);
+  }
 
   // ═══════════════════════════════════════════════════════════
   // 4) #refi 딥링크 — 대환 손익분기 탭 자동 활성화 + 부드러운 스크롤
